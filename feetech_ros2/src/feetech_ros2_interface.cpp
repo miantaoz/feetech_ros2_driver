@@ -53,13 +53,34 @@ FeetechROS2Interface::FeetechROS2Interface() :
         this->get_parameter("driver.homing").as_bool(),
         this->get_parameter("driver.logging").as_bool()
     );
+
+    if (this->get_parameter("driver.homing").as_bool()) {
+        RCLCPP_INFO(this->get_logger(), "homing");
+    } else {
+        RCLCPP_INFO(this->get_logger(), "not homing");
+    }
+
     RCLCPP_INFO(this->get_logger(), "Driver constructed");
 
     // Optional: Set driver settings
     DriverSettings settings = driver->getDriverSettings();
     driver->setDriverSettings(settings);
 
+
     applyServoParams();
+
+    // Return all position-controlled servos to calibrated home
+    for (const auto& id : ids_)
+    {
+        if (driver->getOperatingMode(id) == DriverMode::CONTINUOUS_POSITION)
+        {
+            driver->setReferencePosition(id, 0.0);
+        }
+    }
+
+    driver->start();
+    // applyServoParams();
+    // driver->start();
 
     start_offsets = this->get_parameter("servos.start_offsets").as_double_array();
 
@@ -71,10 +92,12 @@ FeetechROS2Interface::FeetechROS2Interface() :
 FeetechROS2Interface::~FeetechROS2Interface()
 {
     std::cout<<"Destroying Feetech ROS2 interface"<<std::endl;
-    // Stop all servos
-    driver->stopAll();
-    // Close port
-    driver->close();
+    // // Stop all servos
+    // driver->stopAll();
+    // // Close port
+    // driver->close();
+
+    driver.reset();
 }
 
 void FeetechROS2Interface::loop()
