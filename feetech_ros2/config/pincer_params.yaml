@@ -18,7 +18,7 @@
       directions: [1] # Direction of rotation for each servo [-1, 1]
       max_speeds: [2.5] # Maximum allowable speed in rad/s
       max_currents: [100.] # Maximum allowable current in mA [ENFORCEMENT NOT IMPLEMENTED]
-      min_positions: [ -1.4 ]
-      max_positions: [ 1.4 ]
+      min_positions: [ -1.0 ]
+      max_positions: [ 1.0 ]
       gear_ratios: [1.0] # Gear ratio between servo horn and output shaft
       start_offsets: [0.0] # Offset from the zero position on startup in radians
