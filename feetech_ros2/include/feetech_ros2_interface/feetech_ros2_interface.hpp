@@ -50,6 +50,8 @@ private:
     // Data
     std::shared_ptr<FeetechServo> driver;
     std::vector<double> start_offsets;
+    std::vector<double> min_positions_;
+    std::vector<double> max_positions_;
     rclcpp::TimerBase::SharedPtr timer_;
     std::vector<uint8_t> ids_;
 

@@ -1,4 +1,5 @@
 #include "feetech_ros2_interface.hpp"
+#include <algorithm>
 
 FeetechROS2Interface::FeetechROS2Interface() : 
     Node("feetech_ros2_interface")
@@ -22,6 +23,8 @@ FeetechROS2Interface::FeetechROS2Interface() :
     this->declare_parameter("servos.directions", std::vector<int>{1});
     this->declare_parameter("servos.max_speeds", std::vector<double>{0.1});
     this->declare_parameter("servos.max_currents", std::vector<double>{1000.0});
+    this->declare_parameter("servos.min_positions", std::vector<double>{-3.14});
+    this->declare_parameter("servos.max_positions", std::vector<double>{3.14});
     this->declare_parameter("servos.gear_ratios", std::vector<double>{1.0});
     this->declare_parameter("servos.start_offsets", std::vector<double>{0.0});
 
@@ -83,6 +86,8 @@ FeetechROS2Interface::FeetechROS2Interface() :
     // driver->start();
 
     start_offsets = this->get_parameter("servos.start_offsets").as_double_array();
+    min_positions_ = this->get_parameter("servos.min_positions").as_double_array();
+    max_positions_ = this->get_parameter("servos.max_positions").as_double_array();
 
     // Timer
     double node_frequency_ = this->get_parameter("node.frequency").as_double();
@@ -116,7 +121,13 @@ void FeetechROS2Interface::referenceCallback(const sensor_msgs::msg::JointState:
             // Find servo position and adjust for starting offset
             // If the commanded position is 0, but the servo start offset was at +1 rad, the servo needs to go to a position
             // that it thinks is -1 rad from its own zero
-            double servo_position = msg->position[i] - start_offsets[i];
+
+            double servo_position = std::clamp(
+                msg->position[i],
+                this->min_positions_[i],
+                this->max_positions_[i]
+            ) - start_offsets[i];
+            // double servo_position = msg->position[i] - start_offsets[i];
 
             // Set servo position
             if (driver->getOperatingMode(ids_[i]) == DriverMode::CONTINUOUS_POSITION)
@@ -300,6 +311,23 @@ void FeetechROS2Interface::checkParameterSizes(size_t num_servos) const
         RCLCPP_ERROR(this->get_logger(), "servos.start_offsets not the same size as number of servos!");
         exit(-1);
     }
+
+    if (this->get_parameter("servos.min_positions")
+        .as_double_array().size() != num_servos)
+    {
+        RCLCPP_ERROR(this->get_logger(),
+            "Invalid servos.min_positions size!");
+        exit(-1);
+    }
+
+    if (this->get_parameter("servos.max_positions")
+            .as_double_array().size() != num_servos)
+    {
+        RCLCPP_ERROR(this->get_logger(),
+            "Invalid servos.max_positions size!");
+        exit(-1);
+    }
+
 }
 
 
