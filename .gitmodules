@@ -1,4 +1,0 @@
-[submodule "feetech_cpp_lib"]
-	path = feetech_cpp_lib
-	url = git@github.com:miantaoz/feetech_cpp_lib.git
-	branch = internal_continuous_position
