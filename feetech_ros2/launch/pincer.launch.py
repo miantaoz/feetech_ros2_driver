@@ -8,7 +8,7 @@ def generate_launch_description():
     # Get the path to the parameter file
     param_file = os.path.join(get_package_share_directory('feetech_ros2'), 'config', 'pincer_params.yaml')
 
-    get_arg_output = DeclareLaunchArgument('output', default_value='screen'),
+    get_arg_output = DeclareLaunchArgument('output', default_value='screen')
 
     servo_node = Node(
         package='feetech_ros2',
